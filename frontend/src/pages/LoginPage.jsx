@@ -10,24 +10,6 @@ const DEMO_ACCOUNTS = [
   { label: 'Pimpinan', role: 'Eksekutif', email: 'pimpinan@siami.ac.id' },
 ];
 
-const AUDIT_CYCLE = [
-  {
-    step: '01',
-    title: 'Evaluasi Diri & Unggah Bukti',
-    desc: 'Unit kerja melengkapi instrumen standar beserta dokumen evidence terverifikasi.',
-  },
-  {
-    step: '02',
-    title: 'Pemeriksaan & Penerbitan PTK',
-    desc: 'Auditor menetapkan skor kepatuhan serta mencatat temuan observasi, minor, atau mayor.',
-  },
-  {
-    step: '03',
-    title: 'Tindak Lanjut & Pelaporan',
-    desc: 'Verifikasi perbaikan hingga berstatus closed dan rekapitulasi laporan eksekutif.',
-  },
-];
-
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -57,68 +39,54 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F4F4F1]">
-      {/* Left Architectural Panel */}
-      <div className="hidden lg:flex lg:col-span-7 bg-[#111815] bg-arch-grid text-white p-12 xl:p-16 flex-col justify-between relative overflow-hidden">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-white">SI-AMI</div>
-            <div className="text-[11px] text-[#8B9790]">Sistem Informasi Audit Mutu Internal</div>
-          </div>
-        </div>
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#F4F4F1]">
+      {/* Left Photo Panel */}
+      <div className="hidden lg:block lg:col-span-7 relative h-full overflow-hidden bg-[#111815]">
+        <img
+          src="/login-hero.jpg"
+          alt="Arsitektur Kampus SI-AMI"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/45" />
 
-        <div className="max-w-xl my-auto py-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-mono text-emerald-300 mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span>SIKLUS PENJAMINAN MUTU TERINTEGRASI</span>
-          </div>
-
-          <h1 className="font-serif text-5xl xl:text-[54px] leading-[1.08] tracking-tight text-white">
-            Kendali mutu akademik yang terukur, transparan, dan terdokumentasi.
-          </h1>
-
-          <p className="text-sm text-[#9CA8A1] leading-relaxed mt-5 max-w-lg">
-            Satukan proses penjadwalan audit, pengumpulan bukti evaluasi diri, pelacakan temuan PTK,
-            hingga laporan capaian standar dalam satu ruang kerja terstruktur.
-          </p>
-
-          <div className="mt-10 pt-8 border-t border-white/10 space-y-5">
-            {AUDIT_CYCLE.map((item) => (
-              <div key={item.step} className="flex items-start gap-4">
-                <span className="font-mono text-xs font-semibold text-emerald-400 pt-0.5">
-                  {item.step}
-                </span>
-                <div>
-                  <div className="text-sm font-medium text-white">{item.title}</div>
-                  <div className="text-xs text-[#89958E] mt-0.5 leading-relaxed">{item.desc}</div>
-                </div>
+        <div className="relative z-10 h-full p-10 flex flex-col justify-between text-white">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold tracking-tight leading-none">SI-AMI</div>
+              <div className="text-[11px] text-white/75 mt-1 leading-none">
+                Audit Mutu Internal
               </div>
-            ))}
+            </div>
           </div>
-        </div>
 
-        <div className="text-xs text-[#6B7770] font-mono">
-          Lembaga Penjaminan Mutu · Express + React + MySQL
+          <div className="max-w-md">
+            <h1 className="font-serif text-4xl leading-tight text-white">
+              Portal Penjaminan Mutu Akademik
+            </h1>
+            <p className="text-xs text-white/80 mt-2">
+              Evaluasi diri, verifikasi bukti, dan pelaporan standar mutu dalam satu sistem.
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Right Login Surface */}
-      <div className="lg:col-span-5 flex flex-col justify-center items-center p-6 sm:p-10">
-        <div className="w-full max-w-[400px]">
+      <div className="lg:col-span-5 h-full flex flex-col justify-center items-center p-6 sm:p-8">
+        <div className="w-full max-w-[390px]">
           {/* Mobile Brand Header */}
-          <div className="flex lg:hidden items-center gap-2.5 mb-8">
+          <div className="flex lg:hidden items-center gap-2.5 mb-6">
             <div className="w-8 h-8 rounded-lg bg-[#111815] text-emerald-400 flex items-center justify-center">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="text-sm font-bold text-stone-900">SI-AMI</div>
           </div>
 
-          <div className="surface-card rounded-2xl p-8">
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold text-stone-900 tracking-tight">
+          <div className="surface-card rounded-2xl p-7">
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold text-stone-900 tracking-tight">
                 Masuk ke Portal Mutu
               </h2>
               <p className="text-xs text-stone-500 mt-1">
@@ -133,9 +101,9 @@ export function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1.5">
+                <label className="block text-xs font-medium text-stone-700 mb-1">
                   Alamat Email
                 </label>
                 <input
@@ -144,19 +112,19 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@siami.ac.id"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-900/10 focus:border-emerald-800 transition"
+                  className="w-full px-3.5 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-900/10 focus:border-emerald-800 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1.5">Password</label>
+                <label className="block text-xs font-medium text-stone-700 mb-1">Password</label>
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-900/10 focus:border-emerald-800 transition"
+                  className="w-full px-3.5 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-900/10 focus:border-emerald-800 transition"
                 />
               </div>
 
@@ -170,8 +138,8 @@ export function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-stone-200/80">
-              <div className="flex items-center justify-between mb-2.5">
+            <div className="mt-5 pt-4 border-t border-stone-200/80">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
                   Akses Demo Cepat
                 </span>
