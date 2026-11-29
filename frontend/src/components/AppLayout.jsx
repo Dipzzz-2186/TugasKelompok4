@@ -1,20 +1,22 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
-  ClipboardCheck,
-  AlertTriangle,
-  Layers,
+  Package,
+  ShoppingCart,
+  ArrowLeftRight,
+  Wrench,
+  MapPin,
   Users,
   FileBarChart2,
   LogOut,
-  ShieldCheck,
+  Boxes,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const ROLE_LABELS = {
-  admin: 'Admin LPM',
-  auditor: 'Auditor Mutu',
-  auditee: 'Auditee Unit',
+  admin: 'Admin Aset',
+  petugas: 'Petugas Gudang',
+  pemohon: 'Unit / Pemohon',
   pimpinan: 'Pimpinan',
 };
 
@@ -25,42 +27,54 @@ export function AppLayout({ title, subtitle, actions, children }) {
   const mainNav = [
     {
       to: '/',
-      label: 'Ringkasan Mutu',
+      label: 'Ringkasan Aset',
       icon: LayoutDashboard,
-      roles: ['admin', 'auditor', 'auditee', 'pimpinan'],
+      roles: ['admin', 'petugas', 'pemohon', 'pimpinan'],
     },
     {
-      to: '/assignments',
-      label: user?.role === 'auditee' ? 'Audit Unit Saya' : 'Penugasan Audit',
-      icon: ClipboardCheck,
-      roles: ['admin', 'auditor', 'auditee', 'pimpinan'],
+      to: '/items',
+      label: 'Inventaris Barang',
+      icon: Package,
+      roles: ['admin', 'petugas', 'pemohon', 'pimpinan'],
     },
     {
-      to: '/findings',
-      label: 'Temuan & PTK',
-      icon: AlertTriangle,
-      roles: ['admin', 'auditor', 'auditee', 'pimpinan'],
+      to: '/procurements',
+      label: 'Pengadaan Barang',
+      icon: ShoppingCart,
+      roles: ['admin', 'petugas', 'pemohon', 'pimpinan'],
+    },
+    {
+      to: '/loans',
+      label: 'Pinjam & Distribusi',
+      icon: ArrowLeftRight,
+      roles: ['admin', 'petugas', 'pemohon', 'pimpinan'],
+    },
+    {
+      to: '/maintenance',
+      label: 'Pemeliharaan',
+      icon: Wrench,
+      roles: ['admin', 'petugas', 'pemohon', 'pimpinan'],
     },
   ].filter((item) => item.roles.includes(user?.role));
 
   const adminNav = [
     {
-      to: '/master/standards',
-      label: 'Standar & Instrumen',
-      icon: Layers,
+      to: '/master/locations',
+      label: 'Lokasi & Kategori',
+      icon: MapPin,
       roles: ['admin'],
     },
     {
       to: '/master/users',
-      label: 'Unit & Pengguna',
+      label: 'Pengguna Sistem',
       icon: Users,
       roles: ['admin'],
     },
     {
       to: '/reports',
-      label: 'Laporan Eksekutif',
+      label: 'Laporan Inventaris',
       icon: FileBarChart2,
-      roles: ['admin', 'pimpinan'],
+      roles: ['admin', 'pimpinan', 'petugas'],
     },
   ].filter((item) => item.roles.includes(user?.role));
 
@@ -89,7 +103,11 @@ export function AppLayout({ title, subtitle, actions, children }) {
             {isActive && (
               <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-emerald-400" />
             )}
-            <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-emerald-400' : 'text-[#7B8680] group-hover:text-[#B9C2BD]'}`} />
+            <Icon
+              className={`w-4 h-4 shrink-0 ${
+                isActive ? 'text-emerald-400' : 'text-[#7B8680] group-hover:text-[#B9C2BD]'
+              }`}
+            />
             <span>{item.label}</span>
           </>
         )}
@@ -99,19 +117,18 @@ export function AppLayout({ title, subtitle, actions, children }) {
 
   return (
     <div className="min-h-screen flex bg-[#F4F4F1] text-stone-900">
-      {/* Dark Architectural Sidebar */}
       <aside className="no-print w-64 bg-[#111815] text-white flex flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-black/20">
         <div>
           <div className="h-16 px-5 flex items-center gap-3 border-b border-white/[0.08]">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" />
+              <Boxes className="w-4 h-4" />
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight text-white leading-none">
-                SI-AMI
+                SI-TKB
               </div>
               <div className="text-[11px] text-[#89948E] mt-1 leading-none">
-                Portal Penjaminan Mutu
+                Tata Kelola Barang
               </div>
             </div>
           </div>
@@ -119,7 +136,7 @@ export function AppLayout({ title, subtitle, actions, children }) {
           <div className="px-3 py-4 space-y-5">
             <div>
               <div className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#66716B]">
-                Operasional Audit
+                Operasional Barang
               </div>
               <nav className="space-y-0.5">{mainNav.map(renderNavLink)}</nav>
             </div>
@@ -135,17 +152,14 @@ export function AppLayout({ title, subtitle, actions, children }) {
           </div>
         </div>
 
-        {/* User Footer */}
         <div className="p-3 border-t border-white/[0.08] bg-[#0D1310]">
           <div className="px-3 py-2.5 rounded-lg bg-white/[0.04] border border-white/[0.06] mb-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-white truncate">{user?.name}</span>
-            </div>
+            <div className="text-xs font-medium text-white truncate">{user?.name}</div>
             <div className="flex items-center gap-1.5 mt-1">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
               <span className="text-[11px] text-[#97A29C] truncate">
                 {ROLE_LABELS[user?.role]}
-                {user?.unit_code ? ` · ${user.unit_code}` : ''}
+                {user?.location_code ? ` · ${user.location_code}` : ''}
               </span>
             </div>
           </div>
@@ -159,7 +173,6 @@ export function AppLayout({ title, subtitle, actions, children }) {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="no-print h-16 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#E4E4DF] px-8 flex items-center justify-between sticky top-0 z-10">
           <div>

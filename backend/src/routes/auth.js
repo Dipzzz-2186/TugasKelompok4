@@ -21,9 +21,10 @@ router.post('/login', async (req, res) => {
 
     const { email, password } = parsed.data;
     const [rows] = await pool.query(
-      `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.unit_id, un.name AS unit_name, un.code AS unit_code
+      `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.location_id,
+              l.name AS location_name, l.code AS location_code
        FROM users u
-       LEFT JOIN units un ON u.unit_id = un.id
+       LEFT JOIN locations l ON u.location_id = l.id
        WHERE u.email = ? LIMIT 1`,
       [email]
     );
@@ -43,9 +44,9 @@ router.post('/login', async (req, res) => {
       name: user.name,
       email: user.email,
       role: user.role,
-      unit_id: user.unit_id,
-      unit_name: user.unit_name,
-      unit_code: user.unit_code,
+      location_id: user.location_id,
+      location_name: user.location_name,
+      location_code: user.location_code,
     };
 
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '12h' });
@@ -59,9 +60,10 @@ router.post('/login', async (req, res) => {
 router.get('/me', authenticate, async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT u.id, u.name, u.email, u.role, u.unit_id, un.name AS unit_name, un.code AS unit_code
+      `SELECT u.id, u.name, u.email, u.role, u.location_id,
+              l.name AS location_name, l.code AS location_code
        FROM users u
-       LEFT JOIN units un ON u.unit_id = un.id
+       LEFT JOIN locations l ON u.location_id = l.id
        WHERE u.id = ? LIMIT 1`,
       [req.user.id]
     );

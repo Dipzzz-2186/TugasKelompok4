@@ -5,76 +5,100 @@ const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticate);
 
-router.get('/summary', async (req, res) => {
+router.get('/summary', async (_req, res) => {
   try {
-    const [unitStats] = await pool.query(
-      `SELECT 
-         u.id AS unit_id,
-         u.code AS unit_code,
-         u.name AS unit_name,
-         COALESCE(SUM(r.score), 0) AS total_score,
-         COALESCE(SUM(i.weight), 0) AS max_score,
-         COUNT(r.id) AS total_items,
-         SUM(CASE WHEN r.auditor_status = 'sesuai' THEN 1 ELSE 0 END) AS sesuai_count,
-         SUM(CASE WHEN r.auditor_status IN ('observasi', 'minor', 'mayor') THEN 1 ELSE 0 END) AS temuan_count
-       FROM units u
-       LEFT JOIN audit_assignments a ON a.unit_id = u.id
-       LEFT JOIN audit_responses r ON r.assignment_id = a.id
-       LEFT JOIN instruments i ON r.instrument_id = i.id
-       GROUP BY u.id
-       ORDER BY u.code ASC`
+    const [assetStats] = await pool.query(
+      `SELECT
+         COUNT(*) AS total_sku,
+         COALESCE(SUM(stock_qty), 0) AS total_units,
+         COALESCE(SUM(stock_qty * unit_price), 0) AS total_asset_value,
+         SUM(CASE WHEN stock_qty <= min_stock AND condition_status != 'dihapuskan' THEN 1 ELSE 0 END) AS low_stock_count,
+         SUM(CASE WHEN condition_status = 'baik' THEN 1 ELSE 0 END) AS good_condition_count,
+         SUM(CASE WHEN condition_status IN ('rusak_ringan', 'rusak_berat') THEN 1 ELSE 0 END) AS damaged_count
+       FROM items`
     );
 
-    const [findingStats] = await pool.query(
-      `SELECT 
-         COUNT(*) AS total,
-         SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_count,
-         SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) AS submitted_count,
-         SUM(CASE WHEN status = 'closed' THEN 1 ELSE 0 END) AS closed_count,
-         SUM(CASE WHEN category = 'mayor' THEN 1 ELSE 0 END) AS mayor_count,
-         SUM(CASE WHEN category = 'minor' THEN 1 ELSE 0 END) AS minor_count,
-         SUM(CASE WHEN category = 'observasi' THEN 1 ELSE 0 END) AS observasi_count
-       FROM findings`
+    const [procStats] = await pool.query(
+      `SELECT
+         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_procurements,
+         SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS waiting_receipt
+       FROM procurement_requests`
     );
 
-    const [assignmentStats] = await pool.query(
-      `SELECT 
-         COUNT(*) AS total_assignments,
-         SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed_assignments
-       FROM audit_assignments`
+    const [loanStats] = await pool.query(
+      `SELECT
+         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_loans,
+         SUM(CASE WHEN status = 'approved' AND request_type = 'peminjaman' THEN 1 ELSE 0 END) AS active_loans
+       FROM item_loans`
     );
 
-    const unitsFormatted = unitStats.map((u) => {
-      const max = Number(u.max_score) || 0;
-      const score = Number(u.total_score) || 0;
-      return {
-        ...u,
-        total_score: score,
-        max_score: max,
-        compliance_rate: max > 0 ? Math.round((score / max) * 100) : 0,
-      };
-    });
+    const [maintStats] = await pool.query(
+      `SELECT SUM(CASE WHEN status IN ('reported', 'in_repair') THEN 1 ELSE 0 END) AS open_maintenance
+       FROM maintenance_logs`
+    );
 
-    const totalMax = unitsFormatted.reduce((acc, u) => acc + u.max_score, 0);
-    const totalScore = unitsFormatted.reduce((acc, u) => acc + u.total_score, 0);
+    const [categoryBreakdown] = await pool.query(
+      `SELECT
+         c.code AS category_code,
+         c.name AS category_name,
+         COUNT(i.id) AS item_count,
+         COALESCE(SUM(i.stock_qty), 0) AS total_qty,
+         COALESCE(SUM(i.stock_qty * i.unit_price), 0) AS total_value
+       FROM categories c
+       LEFT JOIN items i ON i.category_id = c.id AND i.condition_status != 'dihapuskan'
+       GROUP BY c.id
+       ORDER BY total_value DESC`
+    );
+
+    const [locationSummary] = await pool.query(
+      `SELECT
+         l.id AS location_id,
+         l.code AS location_code,
+         l.name AS location_name,
+         COUNT(i.id) AS item_count,
+         COALESCE(SUM(i.stock_qty), 0) AS total_qty,
+         COALESCE(SUM(i.stock_qty * i.unit_price), 0) AS total_value
+       FROM locations l
+       LEFT JOIN items i ON i.location_id = l.id AND i.condition_status != 'dihapuskan'
+       GROUP BY l.id
+       ORDER BY l.code ASC`
+    );
+
+    const [lowStockItems] = await pool.query(
+      `SELECT i.id, i.code, i.name, i.stock_qty, i.min_stock, i.unit_measure, l.name AS location_name
+       FROM items i
+       JOIN locations l ON i.location_id = l.id
+       WHERE i.stock_qty <= i.min_stock AND i.condition_status != 'dihapuskan'
+       ORDER BY (i.stock_qty - i.min_stock) ASC
+       LIMIT 6`
+    );
+
+    const [recentMovements] = await pool.query(
+      `SELECT m.*, i.code AS item_code, i.name AS item_name, u.name AS performer_name
+       FROM stock_movements m
+       JOIN items i ON m.item_id = i.id
+       LEFT JOIN users u ON m.performed_by = u.id
+       ORDER BY m.created_at DESC, m.id DESC
+       LIMIT 8`
+    );
 
     res.json({
-      overall_compliance: totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0,
-      assignments: assignmentStats[0] || { total_assignments: 0, completed_assignments: 0 },
-      findings: findingStats[0] || {
-        total: 0,
-        open_count: 0,
-        submitted_count: 0,
-        closed_count: 0,
-        mayor_count: 0,
-        minor_count: 0,
-        observasi_count: 0,
-      },
-      units: unitsFormatted,
+      assets: assetStats[0] || {},
+      procurements: procStats[0] || {},
+      loans: loanStats[0] || {},
+      maintenance: maintStats[0] || {},
+      categories: categoryBreakdown.map((c) => ({
+        ...c,
+        total_value: Number(c.total_value),
+        total_value_millions: Number((Number(c.total_value) / 1000000).toFixed(2)),
+      })),
+      locations: locationSummary,
+      low_stock_items: lowStockItems,
+      recent_movements: recentMovements,
     });
   } catch (err) {
     console.error('Dashboard summary error:', err);
-    res.status(500).json({ message: 'Gagal memuat ringkasan dashboard.' });
+    res.status(500).json({ message: 'Gagal memuat ringkasan tata kelola barang.' });
   }
 });
 

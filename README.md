@@ -1,6 +1,6 @@
-# SI-AMI — Sistem Informasi Audit Mutu Internal
+# SI-TKB — Sistem Informasi Tata Kelola Barang
 
-Aplikasi web berbasis **Express.js**, **React**, dan **MySQL** untuk mengelola siklus Audit Mutu Internal (AMI) secara terstruktur—mulai dari penyusunan standar dan instrumen, plotting auditor, pengisian evaluasi diri beserta unggah dokumen bukti (*evidence*), penerbitan Permintaan Tindakan Koreksi (PTK), hingga verifikasi tindak lanjut dan pelaporan eksekutif.
+Aplikasi web berbasis **Express.js**, **React**, dan **MySQL** untuk mengelola siklus hidup barang dan aset organisasi secara terstruktur—mulai dari pengajuan pengadaan, penerimaan ke inventaris, distribusi dan peminjaman aset, pemeliharaan kerusakan, hingga pencatatan mutasi stok dan laporan eksekutif.
 
 ---
 
@@ -18,11 +18,11 @@ Aplikasi web berbasis **Express.js**, **React**, dan **MySQL** untuk mengelola s
 | Layer | Teknologi | Keterangan |
 | :--- | :--- | :--- |
 | **Frontend** | React 18, Vite 7, Tailwind CSS 3 | SPA dengan *role-based routing* dan cetak laporan (`@media print`) |
-| **Visualisasi & Ikon** | Recharts, Lucide React | Grafik ketercapaian mutu per unit kerja |
-| **Backend** | Node.js, Express.js 4 | REST API modular dengan validasi `zod` |
+| **Visualisasi & Ikon** | Recharts, Lucide React | Grafik valuasi aset per kategori barang |
+| **Backend** | Node.js, Express.js 4 | REST API transaksional dengan validasi `zod` |
 | **Autentikasi** | JSON Web Token (`jsonwebtoken`), `bcryptjs` | Autentikasi stateless dengan *Role-Based Access Control* |
-| **File Handling** | `multer` | Unggah dokumen bukti audit (PDF, gambar, Word, Excel hingga 10 MB) |
-| **Database** | MySQL 8+ (`mysql2/promise`) | Koneksi pool query SQL langsung |
+| **File Handling** | `multer` | Unggah lampiran pengadaan & foto laporan kerusakan |
+| **Database** | MySQL 8+ (`mysql2/promise`) | Query SQL langsung dengan transaksi ACID pada mutasi stok |
 
 ---
 
@@ -30,23 +30,15 @@ Aplikasi web berbasis **Express.js**, **React**, dan **MySQL** untuk mengelola s
 
 Sistem membagi pengguna ke dalam **4 role**:
 
-1. **Admin (LPM / Penjaminan Mutu)** — Mengelola data master (unit kerja, akun pengguna, standar mutu, instrumen penilaian), membuka periode audit, dan melakukan plotting penugasan auditor.
-2. **Auditee (Unit / Program Studi)** — Mengisi evaluasi diri pada tiap butir instrumen, mengunggah dokumen bukti pendukung, serta mengisi akar masalah dan rencana perbaikan atas temuan audit.
-3. **Auditor** — Memeriksa kesesuaian dokumen bukti, menetapkan status (`Sesuai`, `Observasi`, `Minor`, `Mayor`) beserta skor, menerbitkan PTK, dan memverifikasi perbaikan hingga status `Closed`.
-4. **Pimpinan** — Memantau persentase kepatuhan mutu per unit, status penyelesaian temuan, dan mencetak Laporan Eksekutif Audit.
+1. **Admin Aset (`admin`)** — Mengelola master lokasi, kategori barang, pengguna, katalog barang, serta verifikasi akhir pengadaan dan penghapusan aset.
+2. **Petugas Gudang (`petugas`)** — Memproses penerimaan pengadaan ke stok, serah-terima pengambilan/peminjaman barang, verifikasi kondisi pengembalian aset, dan pemeliharaan barang.
+3. **Unit / Pemohon (`pemohon`)** — Mengajukan permohonan pengadaan barang baru, mengajukan peminjaman aset atau pengambilan barang habis pakai, serta melaporkan kerusakan barang.
+4. **Pimpinan (`pimpinan`)** — Memberikan persetujuan (*approval*) pengajuan pengadaan barang, memantau valuasi aset dan peringatan stok kritis, serta mencetak Laporan Inventaris.
 
 ```text
-Admin Buka Periode & Plotting
-        │
-        ▼
-Auditee Evaluasi Diri & Upload Bukti
-        │
-        ▼
-Auditor Pemeriksaan & Skor ──(Sesuai)──► Selesai
-        │
-  (Observasi / Minor / Mayor)
-        ▼
-Temuan (PTK) Diterbitkan ──► Auditee Tindak Lanjut ──► Auditor Verifikasi (Closed)
+Pemohon Ajukan Pengadaan ──► Pimpinan Setujui ──► Petugas Terima ke Stok (+ Mutasi Masuk)
+Pemohon Pinjam / Ambil   ──► Petugas Serahkan ──► Pengembalian & Cek Kondisi (+ Mutasi Kembali)
+Pemohon Lapor Kerusakan  ──► Petugas Perbaiki ──► Selesai (Baik) atau Afkir / Dihapuskan
 ```
 
 ---
@@ -59,16 +51,7 @@ Temuan (PTK) Diterbitkan ──► Auditee Tindak Lanjut ──► Auditor Verif
 
 ### Langkah Setup
 1. Impor file SQL pada `database/schema.sql` dan `database/seed.sql` ke MySQL lokal.
-2. Salin `backend/.env.example` menjadi `backend/.env` lalu sesuaikan konfigurasi koneksi MySQL:
-   ```env
-   PORT=5000
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=
-   DB_NAME=si_ami
-   JWT_SECRET=ganti_dengan_secret_key_aman
-   ```
+2. Salin `backend/.env.example` menjadi `backend/.env` lalu sesuaikan konfigurasi koneksi MySQL (`DB_NAME=si_tkb`).
 3. Instal dependensi dan jalankan backend + frontend dari root proyek (`TugasKelompok3/`):
    ```bash
    npm run install:all
@@ -84,10 +67,10 @@ Seluruh akun bawaan menggunakan password: **`password123`**
 
 | Role | Email | Ruang Lingkup |
 | :--- | :--- | :--- |
-| **Admin LPM** | `admin@siami.ac.id` | Master data, periode, plotting penugasan |
-| **Auditor** | `auditor@siami.ac.id` | Pemeriksaan bukti, penilaian, verifikasi PTK |
-| **Auditee** | `auditee@siami.ac.id` | Evaluasi diri `PRODI-SI`, unggah bukti, tindak lanjut |
-| **Pimpinan** | `pimpinan@siami.ac.id` | Dashboard eksekutif & cetak laporan |
+| **Admin Aset** | `admin@sitkb.id` | Master data, katalog barang, pengadaan & mutasi |
+| **Petugas Gudang** | `petugas@sitkb.id` | Terima barang, serah-terima, pengembalian, pemeliharaan |
+| **Unit / Pemohon** | `pemohon@sitkb.id` | Ajuan pengadaan, pinjam/ambil barang, lapor kerusakan |
+| **Pimpinan** | `pimpinan@sitkb.id` | Approval pengadaan, dashboard valuasi, cetak laporan |
 
 ---
 
@@ -96,16 +79,13 @@ Seluruh akun bawaan menggunakan password: **`password123`**
 | Method | Endpoint | Deskripsi |
 | :--- | :--- | :--- |
 | `POST` | `/api/auth/login` | Autentikasi pengguna dan penerbitan JWT |
-| `GET` | `/api/auth/me` | Profil pengguna aktif |
-| `GET/POST` | `/api/master/units` | Daftar dan tambah unit kerja |
+| `GET/POST` | `/api/master/locations` | Daftar dan tambah lokasi/unit kerja |
+| `GET/POST` | `/api/master/categories` | Daftar dan tambah kategori barang |
 | `GET/POST` | `/api/master/users` | Manajemen akun pengguna (Admin) |
-| `GET/POST` | `/api/master/standards` | Standar mutu dan instrumen checklist |
-| `GET/POST` | `/api/master/periods` | Manajemen periode audit |
-| `GET/POST` | `/api/assignments` | Daftar dan plotting penugasan audit |
-| `GET` | `/api/assignments/:id/checklist` | Detail instrumen dan jawaban pada penugasan |
-| `PUT` | `/api/audit/responses/:id/self` | Simpan evaluasi diri & unggah file bukti (Auditee) |
-| `PUT` | `/api/audit/responses/:id/review` | Simpan penilaian, skor, dan terbitkan PTK (Auditor) |
-| `GET` | `/api/findings` | Daftar temuan ketidaksesuaian (PTK) |
-| `PUT` | `/api/findings/:id/follow-up` | Unggah akar masalah, perbaikan, dan bukti (Auditee) |
-| `PUT` | `/api/findings/:id/verify` | Verifikasi dan penutupan temuan (Auditor) |
-| `GET` | `/api/dashboard/summary` | Agregasi ketercapaian mutu dan statistik temuan |
+| `GET/POST/PATCH` | `/api/items` | Katalog inventaris, opname/mutasi lokasi |
+| `GET` | `/api/items/:id/movements` | Kartu mutasi keluar-masuk per barang |
+| `GET/POST` | `/api/procurements` | Daftar dan pengajuan pengadaan barang |
+| `PATCH/POST` | `/api/procurements/:id/decision` & `/receive` | Approval pimpinan & penerimaan barang ke gudang |
+| `GET/POST/PATCH` | `/api/loans` | Permintaan pinjam/ambil, serah-terima, dan pengembalian |
+| `GET/POST/PATCH` | `/api/maintenance` | Laporan kerusakan, perbaikan, dan penghapusan barang |
+| `GET` | `/api/dashboard/summary` | Ringkasan valuasi aset, stok menipis, dan mutasi terbaru |

@@ -2,10 +2,11 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { AssignmentsPage } from './pages/AssignmentsPage';
-import { ChecklistPage } from './pages/ChecklistPage';
-import { FindingsPage } from './pages/FindingsPage';
-import { MasterStandardsPage } from './pages/MasterStandardsPage';
+import { ItemsPage } from './pages/ItemsPage';
+import { ProcurementsPage } from './pages/ProcurementsPage';
+import { LoansPage } from './pages/LoansPage';
+import { MaintenancePage } from './pages/MaintenancePage';
+import { MasterLocationsPage } from './pages/MasterLocationsPage';
 import { MasterUsersPage } from './pages/MasterUsersPage';
 import { ReportsPage } from './pages/ReportsPage';
 
@@ -13,7 +14,7 @@ function ProtectedRoute({ children, roles }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-xs text-slate-500">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F4F1] text-xs text-stone-500">
         Memuat sesi...
       </div>
     );
@@ -38,34 +39,42 @@ export default function App() {
             }
           />
           <Route
-            path="/assignments"
+            path="/items"
             element={
               <ProtectedRoute>
-                <AssignmentsPage />
+                <ItemsPage />
               </ProtectedRoute>
             }
           />
           <Route
-            path="/assignments/:id"
+            path="/procurements"
             element={
               <ProtectedRoute>
-                <ChecklistPage />
+                <ProcurementsPage />
               </ProtectedRoute>
             }
           />
           <Route
-            path="/findings"
+            path="/loans"
             element={
               <ProtectedRoute>
-                <FindingsPage />
+                <LoansPage />
               </ProtectedRoute>
             }
           />
           <Route
-            path="/master/standards"
+            path="/maintenance"
+            element={
+              <ProtectedRoute>
+                <MaintenancePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/master/locations"
             element={
               <ProtectedRoute roles={['admin']}>
-                <MasterStandardsPage />
+                <MasterLocationsPage />
               </ProtectedRoute>
             }
           />
@@ -80,7 +89,7 @@ export default function App() {
           <Route
             path="/reports"
             element={
-              <ProtectedRoute roles={['admin', 'pimpinan']}>
+              <ProtectedRoute roles={['admin', 'pimpinan', 'petugas']}>
                 <ReportsPage />
               </ProtectedRoute>
             }
