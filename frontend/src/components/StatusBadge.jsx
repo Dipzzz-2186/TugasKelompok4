@@ -1,53 +1,95 @@
-const STATUS_STYLES = {
-  // Auditor statuses & Finding categories
-  sesuai: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  closed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  memenuhi: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-
-  observasi: 'bg-sky-50 text-sky-700 border-sky-200',
-  submitted: 'bg-sky-50 text-sky-700 border-sky-200',
-  in_progress: 'bg-sky-50 text-sky-700 border-sky-200',
-
-  minor: 'bg-amber-50 text-amber-700 border-amber-200',
-  pending: 'bg-slate-100 text-slate-600 border-slate-200',
-  draft: 'bg-slate-100 text-slate-600 border-slate-200',
-  tidak_berlaku: 'bg-slate-100 text-slate-600 border-slate-200',
-
-  mayor: 'bg-rose-50 text-rose-700 border-rose-200',
-  open: 'bg-rose-50 text-rose-700 border-rose-200',
-  belum_memenuhi: 'bg-rose-50 text-rose-700 border-rose-200',
-};
-
-const STATUS_LABELS = {
-  sesuai: 'Sesuai',
-  observasi: 'Observasi',
-  minor: 'Minor',
-  mayor: 'Mayor',
-  pending: 'Menunggu',
-  in_progress: 'Berlangsung',
-  submitted: 'Diajukan',
-  completed: 'Selesai',
-  open: 'Open',
-  closed: 'Closed',
-  active: 'Aktif',
-  draft: 'Draft',
-  memenuhi: 'Memenuhi',
-  belum_memenuhi: 'Belum Memenuhi',
-  tidak_berlaku: 'N/A',
+const STATUS_CONFIG = {
+  sesuai: {
+    pill: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+    label: 'Sesuai',
+  },
+  closed: {
+    pill: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+    label: 'Closed',
+  },
+  completed: {
+    pill: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+    label: 'Selesai',
+  },
+  active: {
+    pill: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+    label: 'Aktif',
+  },
+  memenuhi: {
+    pill: 'bg-emerald-50/90 text-emerald-900 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+    label: 'Memenuhi',
+  },
+  observasi: {
+    pill: 'bg-sky-50/90 text-sky-900 border-sky-200/80',
+    dot: 'bg-sky-600',
+    label: 'Observasi',
+  },
+  submitted: {
+    pill: 'bg-sky-50/90 text-sky-900 border-sky-200/80',
+    dot: 'bg-sky-600',
+    label: 'Diajukan',
+  },
+  in_progress: {
+    pill: 'bg-sky-50/90 text-sky-900 border-sky-200/80',
+    dot: 'bg-sky-600',
+    label: 'Berlangsung',
+  },
+  minor: {
+    pill: 'bg-amber-50/90 text-amber-900 border-amber-200/80',
+    dot: 'bg-amber-600',
+    label: 'Minor',
+  },
+  pending: {
+    pill: 'bg-stone-100 text-stone-700 border-stone-200',
+    dot: 'bg-stone-400',
+    label: 'Menunggu',
+  },
+  draft: {
+    pill: 'bg-stone-100 text-stone-700 border-stone-200',
+    dot: 'bg-stone-400',
+    label: 'Draft',
+  },
+  tidak_berlaku: {
+    pill: 'bg-stone-100 text-stone-700 border-stone-200',
+    dot: 'bg-stone-400',
+    label: 'N/A',
+  },
+  mayor: {
+    pill: 'bg-rose-50/90 text-rose-900 border-rose-200/80',
+    dot: 'bg-rose-600',
+    label: 'Mayor',
+  },
+  open: {
+    pill: 'bg-rose-50/90 text-rose-900 border-rose-200/80',
+    dot: 'bg-rose-600',
+    label: 'Open',
+  },
+  belum_memenuhi: {
+    pill: 'bg-rose-50/90 text-rose-900 border-rose-200/80',
+    dot: 'bg-rose-600',
+    label: 'Belum Memenuhi',
+  },
 };
 
 export function StatusBadge({ status, label }) {
   const key = (status || 'pending').toLowerCase();
-  const classes = STATUS_STYLES[key] || 'bg-slate-100 text-slate-700 border-slate-200';
-  const text = label || STATUS_LABELS[key] || status;
+  const cfg = STATUS_CONFIG[key] || {
+    pill: 'bg-stone-100 text-stone-700 border-stone-200',
+    dot: 'bg-stone-500',
+    label: status,
+  };
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${classes}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${cfg.pill}`}
     >
-      {text}
+      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+      <span>{label || cfg.label}</span>
     </span>
   );
 }
