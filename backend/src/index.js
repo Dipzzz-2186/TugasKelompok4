@@ -35,6 +35,10 @@ app.use((err, _req, res, _next) => {
   res.status(400).json({ message: err.message || 'Terjadi kesalahan pada permintaan.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`SI-TKB Backend running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL && require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`SI-TKB Backend running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
