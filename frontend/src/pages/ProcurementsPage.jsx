@@ -4,6 +4,8 @@ import api from '../lib/api';
 import { formatIDR, formatDate } from '../lib/format';
 import { AppLayout } from '../components/AppLayout';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomSelect } from '../components/CustomSelect';
+import { CurrencyInput } from '../components/CurrencyInput';
 import { useAuth } from '../context/AuthContext';
 
 export function ProcurementsPage() {
@@ -117,6 +119,14 @@ export function ProcurementsPage() {
   const canReceive = ['petugas', 'admin'].includes(user?.role);
 
   const filtered = filter === 'all' ? procurements : procurements.filter((p) => p.status === filter);
+
+  const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name, sublabel: c.code }));
+  const locationOptions = locations.map((l) => ({ value: l.id, label: l.name, sublabel: l.code }));
+  const itemOptions = items.map((it) => ({
+    value: it.id,
+    label: `${it.code} — ${it.name}`,
+    sublabel: `Stok saat ini: ${it.stock_qty} ${it.unit_measure}`,
+  }));
 
   return (
     <AppLayout
@@ -275,38 +285,30 @@ export function ProcurementsPage() {
                   required
                   value={form.item_name}
                   onChange={(e) => setForm({ ...form, item_name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
-                  <select
+                  <CustomSelect
                     required
                     value={form.category_id}
-                    onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, category_id: val })}
+                    options={categoryOptions}
+                    placeholder="Pilih kategori..."
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Unit / Lokasi Tujuan</label>
-                  <select
+                  <CustomSelect
                     required
                     value={form.location_id || user?.location_id || ''}
-                    onChange={(e) => setForm({ ...form, location_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {locations.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, location_id: val })}
+                    options={locationOptions}
+                    placeholder="Pilih lokasi..."
+                  />
                 </div>
               </div>
 
@@ -319,18 +321,15 @@ export function ProcurementsPage() {
                     required
                     value={form.quantity}
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">Estimasi Harga/Unit (Rp)</label>
-                  <input
-                    type="number"
-                    min={0}
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Estimasi Harga/Unit</label>
+                  <CurrencyInput
                     required
                     value={form.estimated_unit_price}
-                    onChange={(e) => setForm({ ...form, estimated_unit_price: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    onChange={(val) => setForm({ ...form, estimated_unit_price: val })}
                   />
                 </div>
               </div>
@@ -342,13 +341,13 @@ export function ProcurementsPage() {
                   required
                   value={form.reason}
                   onChange={(e) => setForm({ ...form, reason: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Lampiran RAB / Surat (Opsional)</label>
-                <label className="flex items-center gap-2 px-3 py-2 text-xs border border-stone-300 rounded-lg bg-[#FAFAF8] cursor-pointer">
+                <label className="flex items-center gap-2 px-3 py-2 text-xs border border-stone-300 rounded-lg bg-[#FAFAF8] hover:bg-white cursor-pointer">
                   <Upload className="w-4 h-4 text-stone-500" />
                   <span className="truncate text-stone-700">
                     {form.file ? form.file.name : 'Pilih dokumen pendukung...'}
@@ -416,19 +415,13 @@ export function ProcurementsPage() {
               {receiveForm.mode === 'existing' ? (
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Pilih Barang di Katalog</label>
-                  <select
+                  <CustomSelect
                     required
                     value={receiveForm.existing_item_id}
-                    onChange={(e) => setReceiveForm({ ...receiveForm, existing_item_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="">-- Pilih Barang --</option>
-                    {items.map((it) => (
-                      <option key={it.id} value={it.id}>
-                        {it.code} — {it.name} (Stok: {it.stock_qty})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setReceiveForm({ ...receiveForm, existing_item_id: val })}
+                    options={itemOptions}
+                    placeholder="Pilih barang di katalog..."
+                  />
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
@@ -439,7 +432,7 @@ export function ProcurementsPage() {
                       required
                       value={receiveForm.item_code}
                       onChange={(e) => setReceiveForm({ ...receiveForm, item_code: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                      className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono"
                     />
                   </div>
                   <div>
@@ -449,7 +442,7 @@ export function ProcurementsPage() {
                       required
                       value={receiveForm.unit_measure}
                       onChange={(e) => setReceiveForm({ ...receiveForm, unit_measure: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg"
                     />
                   </div>
                 </div>

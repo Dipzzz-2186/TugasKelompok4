@@ -4,6 +4,7 @@ import api from '../lib/api';
 import { formatDate } from '../lib/format';
 import { AppLayout } from '../components/AppLayout';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomSelect } from '../components/CustomSelect';
 import { useAuth } from '../context/AuthContext';
 
 export function LoansPage() {
@@ -93,6 +94,13 @@ export function LoansPage() {
   };
 
   const canHandle = ['petugas', 'admin'].includes(user?.role);
+
+  const itemOptions = items.map((it) => ({
+    value: it.id,
+    label: `${it.code} — ${it.name}`,
+    sublabel: `Tersedia: ${it.stock_qty} ${it.unit_measure}`,
+  }));
+  const locationOptions = locations.map((l) => ({ value: l.id, label: l.name, sublabel: l.code }));
 
   return (
     <AppLayout
@@ -244,19 +252,13 @@ export function LoansPage() {
 
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Pilih Barang</label>
-                <select
+                <CustomSelect
                   required
                   value={form.item_id}
-                  onChange={(e) => setForm({ ...form, item_id: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="">-- Pilih Barang Tersedia --</option>
-                  {items.map((it) => (
-                    <option key={it.id} value={it.id}>
-                      {it.code} — {it.name} (Stok: {it.stock_qty} {it.unit_measure})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setForm({ ...form, item_id: val })}
+                  options={itemOptions}
+                  placeholder="Pilih barang tersedia..."
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -268,22 +270,18 @@ export function LoansPage() {
                     required
                     value={form.quantity}
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Lokasi Pemakaian</label>
-                  <select
+                  <CustomSelect
                     required
                     value={form.location_id || user?.location_id || ''}
-                    onChange={(e) => setForm({ ...form, location_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {locations.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, location_id: val })}
+                    options={locationOptions}
+                    placeholder="Pilih lokasi..."
+                  />
                 </div>
               </div>
 
@@ -295,7 +293,7 @@ export function LoansPage() {
                     required
                     value={form.borrow_date}
                     onChange={(e) => setForm({ ...form, borrow_date: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
                 {form.request_type === 'peminjaman' && (
@@ -306,7 +304,7 @@ export function LoansPage() {
                       required
                       value={form.due_date}
                       onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                      className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                     />
                   </div>
                 )}
@@ -320,7 +318,7 @@ export function LoansPage() {
                   placeholder="Contoh: Kegiatan praktikum / seminar..."
                   value={form.purpose}
                   onChange={(e) => setForm({ ...form, purpose: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
 
@@ -362,15 +360,15 @@ export function LoansPage() {
                 <label className="block text-xs font-medium text-stone-700 mb-1.5">
                   Kondisi Barang Saat Kembali
                 </label>
-                <select
+                <CustomSelect
                   value={returnCondition}
-                  onChange={(e) => setReturnCondition(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="baik">Baik (Siap pakai kembali)</option>
-                  <option value="rusak_ringan">Rusak Ringan</option>
-                  <option value="rusak_berat">Rusak Berat</option>
-                </select>
+                  onChange={(val) => setReturnCondition(val)}
+                  options={[
+                    { value: 'baik', label: 'Baik (Siap pakai kembali)' },
+                    { value: 'rusak_ringan', label: 'Rusak Ringan' },
+                    { value: 'rusak_berat', label: 'Rusak Berat' },
+                  ]}
+                />
               </div>
               <div className="flex justify-end gap-2">
                 <button

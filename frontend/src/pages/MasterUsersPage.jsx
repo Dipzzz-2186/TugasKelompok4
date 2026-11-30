@@ -3,6 +3,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import api from '../lib/api';
 import { AppLayout } from '../components/AppLayout';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomSelect } from '../components/CustomSelect';
 
 export function MasterUsersPage() {
   const [locations, setLocations] = useState([]);
@@ -55,6 +56,11 @@ export function MasterUsersPage() {
       alert(err.response?.data?.message || 'Gagal menghapus pengguna.');
     }
   };
+
+  const locationOptions = [
+    { value: '', label: 'Tidak terikat lokasi' },
+    ...locations.map((l) => ({ value: l.id, label: l.name, sublabel: l.code })),
+  ];
 
   return (
     <AppLayout
@@ -125,7 +131,7 @@ export function MasterUsersPage() {
                   required
                   value={userForm.name}
                   onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg"
                 />
               </div>
               <div>
@@ -135,7 +141,7 @@ export function MasterUsersPage() {
                   required
                   value={userForm.email}
                   onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg"
                 />
               </div>
               <div>
@@ -145,34 +151,30 @@ export function MasterUsersPage() {
                   required
                   value={userForm.password}
                   onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono"
                 />
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Role</label>
-                <select
+                <CustomSelect
                   value={userForm.role}
-                  onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="admin">Admin Aset</option>
-                  <option value="petugas">Petugas Gudang</option>
-                  <option value="pemohon">Unit / Pemohon</option>
-                  <option value="pimpinan">Pimpinan</option>
-                </select>
+                  onChange={(val) => setUserForm({ ...userForm, role: val })}
+                  options={[
+                    { value: 'admin', label: 'Admin Aset' },
+                    { value: 'petugas', label: 'Petugas Gudang' },
+                    { value: 'pemohon', label: 'Unit / Pemohon' },
+                    { value: 'pimpinan', label: 'Pimpinan' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Unit / Lokasi (Opsional)</label>
-                <select
+                <CustomSelect
                   value={userForm.location_id}
-                  onChange={(e) => setUserForm({ ...userForm, location_id: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="">-- Tidak terikat lokasi --</option>
-                  {locations.map((l) => (
-                    <option key={l.id} value={l.id}>{l.code} — {l.name}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setUserForm({ ...userForm, location_id: val })}
+                  options={locationOptions}
+                  placeholder="Pilih lokasi..."
+                />
               </div>
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setShowUserModal(false)} className="px-4 py-2 text-xs text-stone-600">

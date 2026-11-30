@@ -3,6 +3,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import api from '../lib/api';
 import { AppLayout } from '../components/AppLayout';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomSelect } from '../components/CustomSelect';
 
 export function MasterLocationsPage() {
   const [locations, setLocations] = useState([]);
@@ -98,7 +99,6 @@ export function MasterLocationsPage() {
       }
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Locations */}
         <div className="surface-card rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-stone-200/80 bg-[#FAFAF8]">
             <h2 className="text-sm font-semibold text-stone-900">Daftar Lokasi / Unit Kerja</h2>
@@ -122,7 +122,6 @@ export function MasterLocationsPage() {
           </div>
         </div>
 
-        {/* Categories */}
         <div className="surface-card rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-stone-200/80 bg-[#FAFAF8]">
             <h2 className="text-sm font-semibold text-stone-900">Kategori Barang</h2>
@@ -168,7 +167,7 @@ export function MasterLocationsPage() {
                   placeholder="LAB-TI"
                   value={locForm.code}
                   onChange={(e) => setLocForm({ ...locForm, code: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono"
                 />
               </div>
               <div>
@@ -178,7 +177,7 @@ export function MasterLocationsPage() {
                   required
                   value={locForm.name}
                   onChange={(e) => setLocForm({ ...locForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg"
                 />
               </div>
               <div>
@@ -187,7 +186,7 @@ export function MasterLocationsPage() {
                   type="text"
                   value={locForm.pic_name}
                   onChange={(e) => setLocForm({ ...locForm, pic_name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -222,7 +221,7 @@ export function MasterLocationsPage() {
                   placeholder="KND"
                   value={catForm.code}
                   onChange={(e) => setCatForm({ ...catForm, code: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono"
                 />
               </div>
               <div>
@@ -232,19 +231,19 @@ export function MasterLocationsPage() {
                   required
                   value={catForm.name}
                   onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg"
                 />
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Jenis Barang</label>
-                <select
+                <CustomSelect
                   value={catForm.type}
-                  onChange={(e) => setCatForm({ ...catForm, type: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="aset_tetap">Aset Tetap (Dapat dipinjam & dipelihara)</option>
-                  <option value="habis_pakai">Habis Pakai (Stok keluar permanen)</option>
-                </select>
+                  onChange={(val) => setCatForm({ ...catForm, type: val })}
+                  options={[
+                    { value: 'aset_tetap', label: 'Aset Tetap', sublabel: 'Dapat dipinjam & dipelihara' },
+                    { value: 'habis_pakai', label: 'Habis Pakai', sublabel: 'Stok keluar permanen' },
+                  ]}
+                />
               </div>
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setShowCatModal(false)} className="px-4 py-2 text-xs text-stone-600">

@@ -4,6 +4,8 @@ import api from '../lib/api';
 import { formatIDR, formatDate } from '../lib/format';
 import { AppLayout } from '../components/AppLayout';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomSelect } from '../components/CustomSelect';
+import { CurrencyInput } from '../components/CurrencyInput';
 import { useAuth } from '../context/AuthContext';
 
 export function ItemsPage() {
@@ -120,6 +122,17 @@ export function ItemsPage() {
 
   const canManage = ['admin', 'petugas'].includes(user?.role);
 
+  const categoryOptions = categories.map((c) => ({
+    value: c.id,
+    label: c.name,
+    sublabel: c.code,
+  }));
+  const locationOptions = locations.map((l) => ({
+    value: l.id,
+    label: l.name,
+    sublabel: l.code,
+  }));
+
   return (
     <AppLayout
       title="Inventaris & Katalog Barang"
@@ -138,19 +151,15 @@ export function ItemsPage() {
     >
       {/* Filters */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={filterCat}
-            onChange={(e) => setFilterCat(e.target.value)}
-            className="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700"
-          >
-            <option value="">Semua Kategori</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.code} — {c.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-60">
+            <CustomSelect
+              value={filterCat}
+              onChange={(val) => setFilterCat(val)}
+              options={[{ value: '', label: 'Semua Kategori' }, ...categoryOptions]}
+              placeholder="Semua Kategori"
+            />
+          </div>
 
           <button
             onClick={() => setOnlyLowStock(!onlyLowStock)}
@@ -261,7 +270,7 @@ export function ItemsPage() {
           <div className="surface-card rounded-2xl w-full max-w-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-semibold text-stone-900">Registrasi Barang Baru</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-stone-400">
+              <button onClick={() => setShowAddModal(false)} className="text-stone-400 hover:text-stone-700">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -275,7 +284,7 @@ export function ItemsPage() {
                     placeholder="AST-ELK-009"
                     value={addForm.code}
                     onChange={(e) => setAddForm({ ...addForm, code: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
                 <div>
@@ -286,7 +295,7 @@ export function ItemsPage() {
                     placeholder="Unit / Rim / Paket"
                     value={addForm.unit_measure}
                     onChange={(e) => setAddForm({ ...addForm, unit_measure: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
               </div>
@@ -298,38 +307,30 @@ export function ItemsPage() {
                   required
                   value={addForm.name}
                   onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
-                  <select
+                  <CustomSelect
                     required
                     value={addForm.category_id}
-                    onChange={(e) => setAddForm({ ...addForm, category_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setAddForm({ ...addForm, category_id: val })}
+                    options={categoryOptions}
+                    placeholder="Pilih kategori..."
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Lokasi Penempatan</label>
-                  <select
+                  <CustomSelect
                     required
                     value={addForm.location_id}
-                    onChange={(e) => setAddForm({ ...addForm, location_id: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                  >
-                    <option value="">-- Pilih --</option>
-                    {locations.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setAddForm({ ...addForm, location_id: val })}
+                    options={locationOptions}
+                    placeholder="Pilih lokasi..."
+                  />
                 </div>
               </div>
 
@@ -342,7 +343,7 @@ export function ItemsPage() {
                     required
                     value={addForm.stock_qty}
                     onChange={(e) => setAddForm({ ...addForm, stock_qty: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
                 <div>
@@ -353,18 +354,15 @@ export function ItemsPage() {
                     required
                     value={addForm.min_stock}
                     onChange={(e) => setAddForm({ ...addForm, min_stock: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono focus:bg-white focus:outline-none focus:border-emerald-800"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">Harga Satuan (Rp)</label>
-                  <input
-                    type="number"
-                    min={0}
+                  <label className="block text-xs font-medium text-stone-700 mb-1">Harga Satuan</label>
+                  <CurrencyInput
                     required
                     value={addForm.unit_price}
-                    onChange={(e) => setAddForm({ ...addForm, unit_price: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                    onChange={(val) => setAddForm({ ...addForm, unit_price: val })}
                   />
                 </div>
               </div>
@@ -373,13 +371,13 @@ export function ItemsPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-xs text-stone-600"
+                  className="px-4 py-2 text-xs text-stone-600 hover:bg-stone-100 rounded-lg"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#111815] rounded-lg"
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#111815] hover:bg-[#1E2B25] rounded-lg"
                 >
                   Simpan Barang
                 </button>
@@ -456,28 +454,24 @@ export function ItemsPage() {
             <form onSubmit={handleAdjustSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Pindah Lokasi</label>
-                <select
+                <CustomSelect
                   value={adjustForm.location_id}
-                  onChange={(e) => setAdjustForm({ ...adjustForm, location_id: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  {locations.map((l) => (
-                    <option key={l.id} value={l.id}>{l.name}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setAdjustForm({ ...adjustForm, location_id: val })}
+                  options={locationOptions}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Kondisi Barang</label>
-                <select
+                <CustomSelect
                   value={adjustForm.condition_status}
-                  onChange={(e) => setAdjustForm({ ...adjustForm, condition_status: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="baik">Baik</option>
-                  <option value="rusak_ringan">Rusak Ringan</option>
-                  <option value="rusak_berat">Rusak Berat</option>
-                  <option value="dihapuskan">Dihapuskan</option>
-                </select>
+                  onChange={(val) => setAdjustForm({ ...adjustForm, condition_status: val })}
+                  options={[
+                    { value: 'baik', label: 'Baik' },
+                    { value: 'rusak_ringan', label: 'Rusak Ringan' },
+                    { value: 'rusak_berat', label: 'Rusak Berat' },
+                    { value: 'dihapuskan', label: 'Dihapuskan' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">
@@ -487,7 +481,7 @@ export function ItemsPage() {
                   type="number"
                   value={adjustForm.stock_delta}
                   onChange={(e) => setAdjustForm({ ...adjustForm, stock_delta: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg font-mono focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
               <div>
@@ -497,7 +491,7 @@ export function ItemsPage() {
                   placeholder="Alasan opname / pemindahan..."
                   value={adjustForm.note}
                   onChange={(e) => setAdjustForm({ ...adjustForm, note: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
               <div className="flex justify-end gap-2">

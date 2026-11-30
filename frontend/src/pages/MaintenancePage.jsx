@@ -4,6 +4,8 @@ import api from '../lib/api';
 import { formatIDR, formatDate } from '../lib/format';
 import { AppLayout } from '../components/AppLayout';
 import { StatusBadge } from '../components/StatusBadge';
+import { CustomSelect } from '../components/CustomSelect';
+import { CurrencyInput } from '../components/CurrencyInput';
 import { useAuth } from '../context/AuthContext';
 
 export function MaintenancePage() {
@@ -76,6 +78,12 @@ export function MaintenancePage() {
   };
 
   const canHandle = ['petugas', 'admin'].includes(user?.role);
+
+  const itemOptions = items.map((it) => ({
+    value: it.id,
+    label: `${it.code} — ${it.name}`,
+    sublabel: it.location_name,
+  }));
 
   return (
     <AppLayout
@@ -187,31 +195,25 @@ export function MaintenancePage() {
             <form onSubmit={handleReportSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Barang / Aset</label>
-                <select
+                <CustomSelect
                   required
                   value={reportForm.item_id}
-                  onChange={(e) => setReportForm({ ...reportForm, item_id: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="">-- Pilih Barang --</option>
-                  {items.map((it) => (
-                    <option key={it.id} value={it.id}>
-                      {it.code} — {it.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setReportForm({ ...reportForm, item_id: val })}
+                  options={itemOptions}
+                  placeholder="Pilih barang..."
+                />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Tingkat Kerusakan</label>
-                <select
+                <CustomSelect
                   value={reportForm.severity}
-                  onChange={(e) => setReportForm({ ...reportForm, severity: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="rusak_ringan">Rusak Ringan (Masih bisa diperbaiki)</option>
-                  <option value="rusak_berat">Rusak Berat (Kandidat afkir / hapus)</option>
-                </select>
+                  onChange={(val) => setReportForm({ ...reportForm, severity: val })}
+                  options={[
+                    { value: 'rusak_ringan', label: 'Rusak Ringan', sublabel: 'Masih dapat diperbaiki' },
+                    { value: 'rusak_berat', label: 'Rusak Berat', sublabel: 'Kandidat afkir / penghapusan' },
+                  ]}
+                />
               </div>
 
               <div>
@@ -221,13 +223,13 @@ export function MaintenancePage() {
                   required
                   value={reportForm.issue_description}
                   onChange={(e) => setReportForm({ ...reportForm, issue_description: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Foto Kondisi (Opsional)</label>
-                <label className="flex items-center gap-2 px-3 py-2 text-xs border border-stone-300 rounded-lg bg-[#FAFAF8] cursor-pointer">
+                <label className="flex items-center gap-2 px-3 py-2 text-xs border border-stone-300 rounded-lg bg-[#FAFAF8] hover:bg-white cursor-pointer">
                   <Upload className="w-4 h-4 text-stone-500" />
                   <span className="truncate text-stone-700">
                     {reportForm.file ? reportForm.file.name : 'Unggah foto kerusakan...'}
@@ -275,15 +277,15 @@ export function MaintenancePage() {
             <form onSubmit={handleUpdateSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Keputusan / Status</label>
-                <select
+                <CustomSelect
                   value={updateForm.status}
-                  onChange={(e) => setUpdateForm({ ...updateForm, status: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white"
-                >
-                  <option value="in_repair">Sedang Diperbaiki (In Repair)</option>
-                  <option value="resolved">Selesai Diperbaiki (Kondisi kembali Baik)</option>
-                  <option value="disposed">Hapuskan / Afkir Barang (Stok dinolkan)</option>
-                </select>
+                  onChange={(val) => setUpdateForm({ ...updateForm, status: val })}
+                  options={[
+                    { value: 'in_repair', label: 'Sedang Diperbaiki', sublabel: 'Dalam proses servis' },
+                    { value: 'resolved', label: 'Selesai Diperbaiki', sublabel: 'Kondisi kembali Baik' },
+                    { value: 'disposed', label: 'Hapuskan / Afkir Barang', sublabel: 'Stok akan dinolkan' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-stone-700 mb-1">Tindakan Perbaikan</label>
@@ -292,17 +294,14 @@ export function MaintenancePage() {
                   required
                   value={updateForm.action_taken}
                   onChange={(e) => setUpdateForm({ ...updateForm, action_taken: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg"
+                  className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Biaya Perbaikan (Rp)</label>
-                <input
-                  type="number"
-                  min={0}
+                <label className="block text-xs font-medium text-stone-700 mb-1">Biaya Perbaikan</label>
+                <CurrencyInput
                   value={updateForm.cost}
-                  onChange={(e) => setUpdateForm({ ...updateForm, cost: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-mono"
+                  onChange={(val) => setUpdateForm({ ...updateForm, cost: val })}
                 />
               </div>
               <div className="flex justify-end gap-2">
