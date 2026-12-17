@@ -50,12 +50,14 @@ export function LoansPage() {
     loadAll();
   }, []);
 
+  const canChooseLocation = ['petugas', 'admin'].includes(user?.role);
+
   const handleCreate = async (e) => {
     e.preventDefault();
     try {
       await api.post('/loans', {
         ...form,
-        location_id: form.location_id || user?.location_id,
+        location_id: canChooseLocation ? form.location_id || user?.location_id : user?.location_id,
       });
       setShowCreateModal(false);
       setForm({
@@ -93,14 +95,18 @@ export function LoansPage() {
     }
   };
 
-  const canHandle = ['petugas', 'admin'].includes(user?.role);
+  const canHandle = canChooseLocation;
 
-  const itemOptions = items.map((it) => ({
-    value: it.id,
-    label: `${it.code} — ${it.name}`,
-    sublabel: `Tersedia: ${it.stock_qty} ${it.unit_measure}`,
-  }));
+  const expectedCategoryType = form.request_type === 'pengambilan' ? 'habis_pakai' : 'aset_tetap';
+  const itemOptions = items
+    .filter((it) => it.category_type === expectedCategoryType)
+    .map((it) => ({
+      value: it.id,
+      label: `${it.code} — ${it.name}`,
+      sublabel: `Tersedia: ${it.stock_qty} ${it.unit_measure}`,
+    }));
   const locationOptions = locations.map((l) => ({ value: l.id, label: l.name, sublabel: l.code }));
+  const ownLocation = locations.find((l) => String(l.id) === String(user?.location_id));
 
   return (
     <AppLayout
@@ -237,7 +243,7 @@ export function LoansPage() {
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() => setForm({ ...form, request_type: opt.value })}
+                      onClick={() => setForm({ ...form, request_type: opt.value, item_id: '' })}
                       className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${
                         form.request_type === opt.value
                           ? 'bg-white text-stone-900 shadow-sm'
@@ -275,13 +281,21 @@ export function LoansPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Lokasi Pemakaian</label>
-                  <CustomSelect
-                    required
-                    value={form.location_id || user?.location_id || ''}
-                    onChange={(val) => setForm({ ...form, location_id: val })}
-                    options={locationOptions}
-                    placeholder="Pilih lokasi..."
-                  />
+                  {canChooseLocation ? (
+                    <CustomSelect
+                      required
+                      value={form.location_id || user?.location_id || ''}
+                      onChange={(val) => setForm({ ...form, location_id: val })}
+                      options={locationOptions}
+                      placeholder="Pilih lokasi..."
+                    />
+                  ) : (
+                    <input
+                      readOnly
+                      value={ownLocation?.name || 'Lokasi akun tidak ditemukan'}
+                      className="w-full px-3 py-2 text-sm bg-stone-100 border border-stone-300 rounded-lg text-stone-600"
+                    />
+                  )}
                 </div>
               </div>
 

@@ -41,7 +41,19 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { item_id, location_id, quantity, request_type, purpose, borrow_date, due_date } = req.body;
-    const targetLoc = location_id || req.user.location_id;
+    const isPemohon = req.user.role === 'pemohon';
+    const targetLoc = isPemohon ? req.user.location_id : location_id || req.user.location_id;
+
+    if (isPemohon && !req.user.location_id) {
+      return res.status(400).json({ message: 'Akun pemohon belum memiliki lokasi.' });
+    }
+    if (
+      isPemohon &&
+      location_id &&
+      Number(location_id) !== Number(req.user.location_id)
+    ) {
+      return res.status(403).json({ message: 'Pemohon hanya dapat mengajukan barang untuk lokasi akun sendiri.' });
+    }
 
     if (!item_id || !targetLoc || !quantity || !purpose || !borrow_date) {
       return res.status(400).json({ message: 'Lengkapi seluruh data permintaan barang.' });
@@ -52,9 +64,27 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ message: 'Tanggal rencana pengembalian wajib diisi untuk peminjaman.' });
     }
 
-    const [itemRows] = await pool.query('SELECT stock_qty, name FROM items WHERE id = ? LIMIT 1', [item_id]);
+    const [itemRows] = await pool.query(
+      `SELECT i.stock_qty, i.name, i.condition_status, c.type AS category_type
+       FROM items i
+       JOIN categories c ON i.category_id = c.id
+       WHERE i.id = ?
+       LIMIT 1`,
+      [item_id]
+    );
     if (itemRows.length === 0) {
       return res.status(404).json({ message: 'Barang tidak ditemukan.' });
+    }
+    if (itemRows[0].condition_status === 'dihapuskan') {
+      return res.status(400).json({ message: 'Barang sudah dihapuskan dan tidak dapat dipinjam atau diambil.' });
+    }
+    const expectedCategoryType = type === 'pengambilan' ? 'habis_pakai' : 'aset_tetap';
+    if (itemRows[0].category_type !== expectedCategoryType) {
+      return res.status(400).json({
+        message: type === 'pengambilan'
+          ? 'Pengambilan hanya dapat dilakukan untuk barang habis pakai.'
+          : 'Peminjaman hanya dapat dilakukan untuk aset tetap.',
+      });
     }
     if (itemRows[0].stock_qty < Number(quantity)) {
       return res.status(400).json({ message: `Stok ${itemRows[0].name} tidak mencukupi (tersedia ${itemRows[0].stock_qty}).` });

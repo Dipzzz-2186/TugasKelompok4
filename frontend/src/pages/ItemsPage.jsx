@@ -132,6 +132,11 @@ export function ItemsPage() {
     label: l.name,
     sublabel: l.code,
   }));
+  const unitOptions = [
+    { value: 'Unit', label: 'Unit' },
+    { value: 'Rim', label: 'Rim' },
+    { value: 'Paket', label: 'Paket' },
+  ];
 
   return (
     <AppLayout
@@ -289,13 +294,12 @@ export function ItemsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-stone-700 mb-1">Satuan</label>
-                  <input
-                    type="text"
+                  <CustomSelect
                     required
-                    placeholder="Unit / Rim / Paket"
                     value={addForm.unit_measure}
-                    onChange={(e) => setAddForm({ ...addForm, unit_measure: e.target.value })}
-                    className="w-full px-3 py-2 text-sm bg-[#FAFAF8] border border-stone-300 rounded-lg focus:bg-white focus:outline-none focus:border-emerald-800"
+                    onChange={(val) => setAddForm({ ...addForm, unit_measure: val })}
+                    options={unitOptions}
+                    placeholder="Pilih satuan..."
                   />
                 </div>
               </div>
